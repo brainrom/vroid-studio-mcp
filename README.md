@@ -15,6 +15,9 @@ control, while you keep working in VRoid Studio as usual.
   it (`.vroid`).
 - **Full editor control** — work through the editor as a person would: sections (`Face`,
   `Hairstyle`, `Body`, `Outfit`), categories, presets, and individual sliders/colors.
+- **Expression Editor** — read and tune the model's expressions (Happy, Angry, Sad, Surprised,
+  Smiling, blinks, mouth shapes A/I/U/E/O) slider by slider and preview them; the changes are saved
+  in the `.vroid` and go to VRM export.
 - **Live visual feedback** — the agent receives rendered previews of the model and preset
   thumbnails, so it decides by looking instead of guessing.
 - **High-quality preview render** — configurable MSAA and supersampling (SSAA) plus anisotropic

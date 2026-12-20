@@ -132,8 +132,10 @@ those expected exceptions from failures during normal editing.
   `Face Sets` is an aggregate: its sliders share a `key` with the separate tabs (`Face/Face Sets/Iris Size (X)`
   and `Face/Irises/Iris Size (X)` — **the same** parameter); editing one is visible in the other.
 - **`Expression Editor` — just an "entry button"** (`ExpressionCategoryViewModel` without
-  children/parameters; the data is in `FaceEditor.ViewModel`). It is not editable via the API: it is excluded from
-  `categories` and `FindTab` (for an external client it is as if it does not exist).
+  children/parameters; the data is in `FaceEditor.ViewModel`). It is excluded from `categories` and
+  `FindTab`; the `expressions` / `expression_set` / `expression_show` commands select it directly and
+  work on `FaceEditor.ViewModel.ExpressionParameterCategories` (internal-api.md §7). Its VM
+  `ParameterParts` is a lazy LINQ iterator: go through `_model.ParameterParts` instead.
 - **Section/category names are strict externally** (`Ordinal`): `ResolveSection` and `FindTab` do not
   normalize case; the client must send exact labels from `sections`/`categories`.
 - **`has_clear_preset` = the tab has an empty (Clear) slot**, selecting which **removes the element

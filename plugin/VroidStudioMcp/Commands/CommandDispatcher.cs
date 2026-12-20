@@ -59,6 +59,7 @@ public static class CommandDispatcher
         "camera", "screenshot",
         "haircustom", "create_custom_preset",
         "import_custom_preset", "export_custom_preset",
+        "expressions", "expression_show", "expression_set",
     };
 
     public static Task<CommandResult> Submit(string method, string[] args)
@@ -148,6 +149,9 @@ public static class CommandDispatcher
         ["memstat"] = DebugHandlers.MemStat,
         ["memclear"] = DebugHandlers.MemClear,
         ["memgc"] = DebugHandlers.MemGc,
+        ["expressions"] = ExpressionHandlers.List,
+        ["expression_show"] = ExpressionHandlers.Show,
+        ["expression_set"] = ExpressionHandlers.Set,
     };
 
     // Test hooks: run a core handler directly on the calling coroutine (no dispatcher queue).

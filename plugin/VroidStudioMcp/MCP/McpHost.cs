@@ -1164,6 +1164,32 @@ public static class McpHost
               "whether it is still applying, instead of retrying. Read-only, no side effects, no model required.",
               Array.Empty<string>(), Array.Empty<string>(), new()),
 
+            T("expressions",
+              "Expression Editor (Face): the model's expressions used by VRM/VTubing - Neutral, Smiling (Fun), Sad (Sorrow), " +
+              "Angry, Happy (Joy), Surprised, Closed (blink), Right Closed, Left Closed, and the mouth shapes A, I, U, E, O. " +
+              "Without `expression`: [{name, key, parameters (count), active:[{path,value}]}] (active = sliders currently non-zero). " +
+              "With `expression` (display name, VRM alias joy/fun/sorrow/blink/aa/ih/ou/ee/oh, or key suffix): every slider " +
+              "{part, name, path, key (blend-shape), value, min, max}. Read-only (it switches the Face editor to expression mode).",
+              new[] { "expression" }, Array.Empty<string>(),
+              new() { ["expression"] = P("string", "Optional expression name, e.g. 'Happy', 'Angry', 'joy', 'A'.") }),
+
+            T("expression_set",
+              "Set one slider of an expression in the Expression Editor (value 0..100, clamped). parameter: 'Part/Name' from " +
+              "expressions(<expression>), the slider name if unique, or its blend-shape key (e.g. Fcl_BRW_Fun). The expression is " +
+              "also shown on the model. Saved with the model. Returns {expression, part, name, path, key, value, min, max, clamped?}.",
+              new[] { "expression", "parameter", "value" }, new[] { "expression", "parameter", "value" },
+              new()
+              {
+                  ["expression"] = P("string", "Expression name or alias (see expressions)."),
+                  ["parameter"] = P("string", "Slider 'Part/Name', name, or blend-shape key."),
+                  ["value"] = P("string", "New value as a string, 0..100."),
+              }),
+
+            T("expression_show",
+              "Preview an expression on the model (then use screenshot). 'off' shows Neutral. Returns the expression name.",
+              new[] { "expression" }, new[] { "expression" },
+              new() { ["expression"] = P("string", "Expression name/alias, or 'off'.") }),
+
             T("exit",
               "Quit the application. mode: 'save' or 'discard' (default 'discard'). " +
               "Ends the session and stops the MCP/TCP servers; do not expect further calls to succeed. " +
