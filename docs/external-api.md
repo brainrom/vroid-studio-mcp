@@ -97,9 +97,9 @@ Kind and counters are read from the eager VM collection and are correct immediat
 up by entering. Outfit is the exception: its sliders belong to the applied item, so its tabs always
 report `preset-only`/`0` and the authoritative source is `enter` after selecting an item.
 
-**`Expression Editor` is masked.** The node exists in the engine tree but is not exposed: it is not
-listed by `categories`, and `enter`/`presets` respond `no tab`. Its data lives in
-`FaceEditor.ViewModel`, not in the category tree (see `internal-api.md` §7).
+**`Expression Editor` has its own tools.** The node is not a regular tab (not listed by `categories`,
+`enter`/`presets` respond `no tab`): its data lives in `FaceEditor.ViewModel` (see `internal-api.md`
+§7) and is served by `expressions` / `expression_set` / `expression_show` (see Actions).
 
 **Preset names.** VRoid provides no human-readable names. `presets` returns a single `name` field per
 preset: a human-readable label when known, otherwise the internal identifier; the empty/Clear preset
@@ -250,6 +250,20 @@ model.
   queued, batch?}`: the current command (if running > 3 s), the queue length, and the batch position
   `{index,total,method}`. Useful to recognize that a timed-out batch is still applying and avoid
   repeating it. No model required.
+
+- **Expression Editor** (Face section; each call switches the Face editor to expression mode by
+  selecting the hidden `Expression Editor` tab):
+  - `expressions([expression])` — without an argument: `[{name, key, parameters, active:[{path,value}]}]`
+    for the model's 14 expressions (Neutral, Smiling, Sad, Angry, Happy, Surprised, Closed, Right Closed,
+    Left Closed, A, I, U, E, O); `key` is the synthesized blend-shape key
+    (`BlendShape.Synthesized.N00_Face.N00.All.Joy`, …); `active` lists the non-zero sliders. With an
+    expression (display name, VRM alias `joy|fun|sorrow|blink|blink_l|blink_r|aa|ih|ou|ee|oh`, or the key's
+    last segment): every slider `{part, name, path, key, value, min, max}` (82 on the N00 face: eyebrows,
+    eyes, iris effects, mouth, mouth inside…; `key` is the physical blend shape, e.g. `Fcl_BRW_Fun`).
+  - `expression_set(expression, parameter, value)` — `parameter` = `Part/Name` (unambiguous), the name
+    if unique, or the blend-shape key; `value` 0..100 (clamped, `clamped:true`). The expression is shown
+    on the model. Saved with the `.vroid` (verified by save + reopen) and therefore exported to VRM.
+  - `expression_show(expression|off)` — preview an expression on the model for `screenshot`; `off` = Neutral.
 
 ## Camera
 

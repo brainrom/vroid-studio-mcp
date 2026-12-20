@@ -179,8 +179,27 @@ ExpressionParameterCategoryViewModel
 
 In the category tree there is an `Expression Editor` node of type `ExpressionCategoryViewModel`
 (without children/parameters) — it is only an "entry button"; the real data lies in `FaceEditor.ViewModel`.
-It is not exposed externally: `categories` does not list it, `enter`/`presets` answer `no tab`
-(`Categories.IsUnsupportedTab` + `FindTab`).
+It stays out of `categories`/`enter`/`presets` (`Categories.IsUnsupportedTab` + `FindTab`) and is served by
+dedicated commands (`Commands/Handlers/ExpressionHandlers.cs`). Verified on VRoid Studio 2.17.1:
+
+- **Entering expression mode**: `selector.set_SelectedCategory(<the "Expression Editor" tab node>)` on the
+  Face `PresetsSelectorViewModel` → `FaceEditor.ViewModel.IsExpression == true` and
+  `ExpressionParameterCategories` is populated (14 `ExpressionParameterCategoryViewModel`).
+- **Category VM**: `TranslatedDisplayName` (Neutral, Smiling, Sad, Angry, Happy, Surprised, Closed,
+  Right Closed, Left Closed, A, I, U, E, O), `SynthesizedCompatKey`
+  (`BlendShape.Synthesized.N00_Face.N00.All.Fun` / `.Eye.Close` / `.Mouth.A` …), `_model` :
+  `VRoid.Studio.ExpressionParameter.ExpressionParameterCategory`.
+- **VM `ParameterParts`** is a lazy `System.Linq.Enumerable+WhereSelectListIterator` that the generic
+  enumerator does not unwrap; read the model instead: `_model.ParameterParts`
+  (`List<ExpressionParameterPart>`: `TranslatedDisplayName` "Eyebrows (Fem)", "Eyes (Fem)", "Eyes",
+  "Mouth (Fem)", "Mouth Inside", …) → `Parameters` (`List<ExpressionParameter>`, 82 per expression on N00).
+- **`ExpressionParameter`**: `TranslatedDisplayName`, `PhysicalKey` (`Fcl_BRW_Fun`, `Fcl_EYE_Joy`,
+  `Fcl_MTH_A`, `Fcl_EYE_Iris_Cat`, …), `SynthesizedCompatKey`, `MinValue`/`MaxValue` (0/100),
+  **`float GetValue(VRoid.Studio.Engine.Model engine)`** and **`void SetValue(Engine.Model engine, float)`**.
+  The engine model is `FaceEditor.ViewModel._engine`.
+- **Preview**: `FaceEditor.ViewModel.set_SelectedExpressionParameterCategory(vm)` shows the expression on
+  the model; `UpdateExpression()` (public) refreshes it after a `SetValue`. `ResetExpression()` is private.
+- Values written by `SetValue` are part of the model: they survive save + reopen (and go to VRM export).
 
 ## 8. Hook map (RVA)
 
